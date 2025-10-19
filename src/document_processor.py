@@ -5,6 +5,7 @@ Handles file upload, text extraction, and basic preprocessing
 
 import streamlit as st
 from typing import List, Dict, Any, Optional
+from docx import Document
 import io
 from datetime import datetime
 from pathlib import Path
