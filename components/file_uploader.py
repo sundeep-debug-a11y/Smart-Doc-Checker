@@ -22,30 +22,66 @@ class FileUploaderComponent:
             List of uploaded files or None
         """
         
-        st.header("📁 Document Upload")
+        # Enhanced header with better styling
+        st.markdown("""
+        <div style="text-align: center; padding: 1rem 0; margin-bottom: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; color: white;">
+            <h2 style="margin: 0; color: white;">📁 Document Upload</h2>
+            <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">Upload your documents for AI-powered conflict analysis</p>
+        </div>
+        """, unsafe_allow_html=True)
         
-        # Upload instructions
-        with st.expander("ℹ️ Upload Guidelines", expanded=False):
-            col1, col2 = st.columns(2)
+        # Upload instructions with improved layout
+        with st.expander("📚 Upload Guidelines & Tips", expanded=False):
+            # Create tabs for better organization
+            guide_tab1, guide_tab2 = st.tabs(["📄 File Requirements", "💡 Best Practices"])
             
-            with col1:
-                st.write("**Supported File Types:**")
-                for file_type in self.supported_types:
-                    st.write(f"• .{file_type}")
+            with guide_tab1:
+                col1, col2 = st.columns(2)
+                
+                with col1:
+                    st.markdown("**📎 Supported File Types:**")
+                    for file_type in self.supported_types:
+                        st.markdown(f"• `.{file_type}` files")
+                
+                with col2:
+                    st.markdown("**📈 Limits & Specifications:**")
+                    st.markdown(f"• **Max file size:** {self.max_file_size} MB")
+                    st.markdown(f"• **Max files:** {self.max_files} documents")
+                    st.markdown("• **Recommended:** 2-3 related documents")
             
-            with col2:
-                st.write("**Limits:**")
-                st.write(f"• Max file size: {self.max_file_size} MB")
-                st.write(f"• Max files: {self.max_files}")
-                st.write("• Recommended: 2-3 documents")
+            with guide_tab2:
+                st.markdown("""
+                **🎯 For Best Results:**
+                - Upload **related documents** (e.g., contracts, policies, guidelines)
+                - Ensure documents have **overlapping topics** or **shared terms**
+                - Include documents from **similar time periods** or **projects**
+                - **Clear, readable text** produces better analysis
+                
+                **🔍 Common Use Cases:**
+                - Contract vs. Policy comparison
+                - Multiple vendor agreements
+                - Updated vs. legacy documents
+                - Department-specific guidelines
+                """)
         
-        # File uploader
+        # Enhanced file uploader with better styling
+        st.markdown("#### 📤 Select Your Documents")
         uploaded_files = st.file_uploader(
-            "Select documents to analyze",
+            "Choose files to analyze for conflicts",
             accept_multiple_files=True,
             type=self.supported_types,
-            help="Upload policy documents, contracts, guidelines, or any text documents to check for contradictions"
+            help="Upload policy documents, contracts, guidelines, or any text documents to check for contradictions",
+            label_visibility="collapsed"
         )
+        
+        # Add drag and drop hint
+        if not uploaded_files:
+            st.markdown("""
+            <div style="text-align: center; padding: 2rem; border: 2px dashed #ccc; border-radius: 10px; margin: 1rem 0; background: #f8f9fa;">
+                <p style="color: #666; margin: 0; font-size: 1.1rem;">📤 Drag and drop files here, or click 'Browse files'</p>
+                <p style="color: #999; margin: 0.5rem 0 0 0; font-size: 0.9rem;">Supports PDF, DOCX, TXT, MD, and HTML files</p>
+            </div>
+            """, unsafe_allow_html=True)
         
         if uploaded_files:
             # Validate uploads
@@ -56,10 +92,10 @@ class FileUploaderComponent:
                 st.warning(warning)
             
             if valid_files:
-                # Show upload success
-                st.success(f"✅ {len(valid_files)} files uploaded successfully")
+                # Show upload success with enhanced styling
+                st.success(f"🎉 **{len(valid_files)} files uploaded successfully!**")
                 
-                # Render file preview
+                # Render file preview with better layout
                 self._render_file_preview(valid_files)
                 
                 return valid_files
@@ -68,8 +104,14 @@ class FileUploaderComponent:
                 return None
         
         else:
-            # Show upload prompt
-            st.info("👆 Upload 2-3 documents to get started with conflict analysis")
+            # Show enhanced upload prompt
+            if not uploaded_files:
+                st.markdown("""
+                <div style="text-align: center; padding: 1.5rem; background: #e3f2fd; border-radius: 10px; margin: 1rem 0;">
+                    <h4 style="color: #1976d2; margin-bottom: 0.5rem;">🚀 Ready to Get Started?</h4>
+                    <p style="color: #1565c0; margin: 0;">Upload 2-3 related documents to begin AI-powered conflict detection</p>
+                </div>
+                """, unsafe_allow_html=True)
             return None
     
     def _validate_uploads(self, uploaded_files: List[Any]) -> tuple[List[Any], List[str]]:

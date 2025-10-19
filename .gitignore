@@ -24,7 +24,6 @@ share/python-wheels/
 MANIFEST
 
 # Streamlit
-.streamlit/secrets.toml
 .streamlit/credentials.toml
 
 # Environment variables
@@ -86,3 +85,7 @@ htmlcov/
 # Deployment
 deployment/.env
 deployment/secrets/
+
+# Secrets (added back for security)
+.streamlit/secrets.toml
+

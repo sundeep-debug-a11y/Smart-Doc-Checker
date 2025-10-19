@@ -13,7 +13,6 @@ import asyncio
 # LLM imports
 try:
     import google.generativeai as genai
-    # import openai  # Optional
 except ImportError as e:
     st.error(f"Missing LLM dependencies: {e}")
 
@@ -33,10 +32,8 @@ class LLMDocumentAnalyzer:
         
         if self.model_name.startswith("gemini"):
             self._setup_gemini()
-        elif self.model_name.startswith("grok"):
-            self._setup_grok()
         else:
-            st.error(f"Unsupported model: {self.model_name}")
+            st.error(f"Unsupported model: {self.model_name}. Only Gemini models are currently supported.")
     
     def _setup_gemini(self):
         """Configure Gemini API"""
@@ -62,11 +59,6 @@ class LLMDocumentAnalyzer:
         except Exception as e:
             st.error(f"Failed to initialize Gemini model: {str(e)}")
             self.model = None
-    
-    def _setup_grok(self):
-        """Configure Grok API (placeholder for future implementation)"""
-        st.warning("Grok integration coming soon!")
-        self.model = None
     
     def analyze_documents_for_conflicts(
         self, 
@@ -562,7 +554,7 @@ class EnhancedConflictAnalyzer:
     def __init__(self):
         self.settings = AppSettings()
         self.current_analyzer = None
-        self.supported_models = ["gemini-2.5-flash", "gemini-pro", "grok"]
+        self.supported_models = ["gemini-2.5-flash", "gemini-pro"]
     
     def analyze_documents_for_conflicts(
         self, 

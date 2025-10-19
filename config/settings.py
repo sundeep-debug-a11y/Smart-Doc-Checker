@@ -30,9 +30,6 @@ class AppSettings:
         
         # API Keys (with environment variable fallback)
         self.GEMINI_API_KEY = api_keys.get("GEMINI_API_KEY", os.getenv("GEMINI_API_KEY", "AIzaSyBBJ5gMwH0AsuBN92G5i35-zoSEwVq5pWY"))
-        self.OPENAI_API_KEY = api_keys.get("OPENAI_API_KEY", os.getenv("OPENAI_API_KEY", ""))
-        self.GROK_API_KEY = api_keys.get("GROK_API_KEY", os.getenv("GROK_API_KEY", ""))
-        self.FLEXPRICE_API_KEY = api_keys.get("FLEXPRICE_API_KEY", os.getenv("FLEXPRICE_API_KEY", ""))
         
         # App Settings
         self.DEBUG = app_settings.get("DEBUG", os.getenv("DEBUG", "false").lower() == "true")
@@ -65,12 +62,6 @@ class AppSettings:
         # Create directories if they don't exist
         self.create_directories()
         
-        # Pricing
-        self.PRICING = {
-            "document_analysis": 0.10,  # per document
-            "report_generation": 0.25,  # per report
-            "premium_analysis": 0.50    # for advanced features
-        }
     
     def create_directories(self):
         """Create necessary directories"""
@@ -99,12 +90,6 @@ class AppSettings:
                 "max_tokens": 128000,
                 "cost_per_input_token": 0.50 / 1000000,
                 "cost_per_output_token": 1.50 / 1000000
-            },
-            "grok": {
-                "api_key": self.GROK_API_KEY,
-                "max_tokens": 128000,
-                "cost_per_input_token": 0.30 / 1000000,  # Estimate
-                "cost_per_output_token": 1.20 / 1000000   # Estimate
             }
         }
         
@@ -115,7 +100,6 @@ class AppSettings:
         
         validations = {
             "gemini": bool(self.GEMINI_API_KEY),
-            "flexprice": bool(self.FLEXPRICE_API_KEY),
             "pathway": bool(self.PATHWAY_LICENSE_KEY)
         }
         
@@ -135,17 +119,3 @@ class AppSettings:
     def is_production(self) -> bool:
         """Check if running in production mode"""
         return not self.DEBUG
-    
-    def get_flexprice_config(self) -> Dict[str, str]:
-        """Get Flexprice configuration"""
-        
-        # Try to get base URL from secrets, fall back to environment or default
-        try:
-            base_url = st.secrets.get("api_keys", {}).get("FLEXPRICE_BASE_URL", "https://api.flexprice.com/v1")
-        except:
-            base_url = os.getenv("FLEXPRICE_BASE_URL", "https://api.flexprice.com/v1")
-        
-        return {
-            "api_key": self.FLEXPRICE_API_KEY,
-            "base_url": base_url
-        }

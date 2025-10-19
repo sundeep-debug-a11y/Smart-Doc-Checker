@@ -39,83 +39,150 @@ class ReportGeneratorComponent:
         Args:
             analysis_data: Data from document analysis
         """
-        st.subheader("📊 Report Generator")
+        # Header with improved styling
+        st.markdown("### 📊 Report Generator")
+        st.markdown("---")
         
         if not analysis_data:
-            st.warning("⚠️ No analysis data available. Please analyze documents first.")
+            st.info("📋 **No analysis data available**\n\nPlease analyze documents first to generate reports.")
             return
+        
+        # Quick stats overview
+        self._render_quick_stats(analysis_data)
+        
+        # Report configuration section
+        st.markdown("#### 🔧 Report Configuration")
         
         # Report type selection
         selected_type = st.selectbox(
             "Select Report Type:",
             self.report_types,
-            help="Choose the type of report to generate"
+            help="Choose the type of report to generate",
+            key="report_type_selector"
         )
         
-        # Report options
-        with st.expander("📝 Report Options", expanded=True):
-            self._render_report_options(selected_type)
+        # Quick action buttons below the dropdown
+        st.markdown("**Quick Actions:**")
+        if st.button("📄 Generate Report", type="primary", use_container_width=True):
+            self._generate_report(selected_type, analysis_data)
         
-        # Generate report button
-        col1, col2 = st.columns([3, 1])
+        # Report options in a cleaner layout
+        with st.expander("⚙️ Report Options", expanded=False):
+            self._render_report_options(selected_type)
+    
+    def _render_quick_stats(self, analysis_data: Dict[str, Any]):
+        """Render quick statistics overview."""
+        st.markdown("#### 📊 Analysis Overview")
+        
+        # Create metrics in a clean layout
+        col1, col2, col3, col4 = st.columns(4)
+        
+        with col1:
+            st.metric(
+                "📄 Documents",
+                analysis_data.get('total_documents', 0),
+                help="Total documents analyzed"
+            )
+        
         with col2:
-            if st.button("📄 Generate Report", type="primary"):
-                self._generate_report(selected_type, analysis_data)
+            conflicts_count = len(analysis_data.get('conflicts', []))
+            st.metric(
+                "⚠️ Conflicts",
+                conflicts_count,
+                delta=f"{conflicts_count} found" if conflicts_count > 0 else "None found",
+                delta_color="inverse" if conflicts_count > 0 else "normal"
+            )
+        
+        with col3:
+            processing_time = analysis_data.get('processing_time', 0)
+            st.metric(
+                "⏱️ Processing Time",
+                f"{processing_time:.2f}s",
+                help="Total analysis duration"
+            )
+        
+        with col4:
+            confidence = analysis_data.get('average_confidence', 0)
+            st.metric(
+                "🎯 Avg Confidence",
+                f"{confidence:.1%}" if confidence else "N/A",
+                help="Average confidence score"
+            )
+        
+        st.markdown("---")
     
     def _render_report_options(self, report_type: str):
         """Render report-specific options."""
         
-        # Common options
-        st.write("**General Options:**")
-        col1, col2 = st.columns(2)
+        # Common options with better organization
+        st.markdown("##### 📋 General Options")
         
-        with col1:
-            include_timestamp = st.checkbox("Include Timestamp", value=True)
-            include_summary = st.checkbox("Include Executive Summary", value=True)
-        
-        with col2:
-            include_charts = st.checkbox("Include Charts/Visualizations", value=True)
-            include_recommendations = st.checkbox("Include Recommendations", value=True)
-        
-        # Report-specific options
-        if report_type == "Conflict Summary Report":
-            st.write("**Conflict Report Options:**")
+        # Use containers for better spacing
+        general_container = st.container()
+        with general_container:
             col1, col2 = st.columns(2)
+            
             with col1:
-                severity_filter = st.multiselect(
-                    "Include Severity Levels:",
-                    ["High", "Medium", "Low"],
-                    default=["High", "Medium", "Low"]
-                )
+                include_timestamp = st.checkbox("📅 Include Timestamp", value=True, key=f"{report_type}_timestamp")
+                include_summary = st.checkbox("📝 Include Executive Summary", value=True, key=f"{report_type}_summary")
+            
             with col2:
-                conflict_types_filter = st.multiselect(
-                    "Include Conflict Types:",
-                    ["Pricing", "Terms", "Dates", "Contact Info", "Other"],
-                    default=["Pricing", "Terms", "Dates", "Contact Info", "Other"]
-                )
+                include_charts = st.checkbox("📊 Include Charts/Visualizations", value=True, key=f"{report_type}_charts")
+                include_recommendations = st.checkbox("💡 Include Recommendations", value=True, key=f"{report_type}_recommendations")
+        
+        st.markdown("---")
+        
+        # Report-specific options with improved styling
+        if report_type == "Conflict Summary Report":
+            st.markdown("##### ⚠️ Conflict Report Options")
+            
+            conflict_container = st.container()
+            with conflict_container:
+                col1, col2 = st.columns(2)
+                with col1:
+                    severity_filter = st.multiselect(
+                        "🚨 Include Severity Levels:",
+                        ["High", "Medium", "Low"],
+                        default=["High", "Medium", "Low"],
+                        key=f"{report_type}_severity"
+                    )
+                with col2:
+                    conflict_types_filter = st.multiselect(
+                        "🔍 Include Conflict Types:",
+                        ["Pricing", "Terms", "Dates", "Contact Info", "Other"],
+                        default=["Pricing", "Terms", "Dates", "Contact Info", "Other"],
+                        key=f"{report_type}_types"
+                    )
         
         elif report_type == "Document Analysis Report":
-            st.write("**Analysis Report Options:**")
-            col1, col2 = st.columns(2)
-            with col1:
-                include_document_details = st.checkbox("Include Document Details", value=True)
-                include_processing_metrics = st.checkbox("Include Processing Metrics", value=True)
-            with col2:
-                include_confidence_scores = st.checkbox("Include Confidence Scores", value=True)
-                include_raw_analysis = st.checkbox("Include Raw Analysis Data", value=False)
+            st.markdown("##### 📄 Analysis Report Options")
+            
+            analysis_container = st.container()
+            with analysis_container:
+                col1, col2 = st.columns(2)
+                with col1:
+                    include_document_details = st.checkbox("📋 Include Document Details", value=True, key=f"{report_type}_details")
+                    include_processing_metrics = st.checkbox("⏱️ Include Processing Metrics", value=True, key=f"{report_type}_metrics")
+                with col2:
+                    include_confidence_scores = st.checkbox("🎯 Include Confidence Scores", value=True, key=f"{report_type}_confidence")
+                    include_raw_analysis = st.checkbox("🔧 Include Raw Analysis Data", value=False, key=f"{report_type}_raw")
         
         elif report_type == "Usage Statistics Report":
-            st.write("**Usage Report Options:**")
-            col1, col2 = st.columns(2)
-            with col1:
-                time_period = st.selectbox(
-                    "Time Period:",
-                    ["Last 24 Hours", "Last Week", "Last Month", "All Time"],
-                    index=1
-                )
-            with col2:
-                include_billing = st.checkbox("Include Billing Information", value=True)
-                include_trends = st.checkbox("Include Usage Trends", value=True)
+            st.markdown("##### 📈 Usage Report Options")
+            
+            usage_container = st.container()
+            with usage_container:
+                col1, col2 = st.columns(2)
+                with col1:
+                    time_period = st.selectbox(
+                        "📅 Time Period:",
+                        ["Last 24 Hours", "Last Week", "Last Month", "All Time"],
+                        index=1,
+                        key=f"{report_type}_period"
+                    )
+                with col2:
+                    include_metadata = st.checkbox("📋 Include Analysis Metadata", value=True, key=f"{report_type}_metadata")
+                    include_trends = st.checkbox("📊 Include Usage Trends", value=True, key=f"{report_type}_trends")
     
     def _generate_report(self, report_type: str, analysis_data: Dict[str, Any]):
         """Generate the selected report."""
@@ -133,15 +200,22 @@ class ReportGeneratorComponent:
                 st.error("Invalid report type selected")
                 return
             
-            # Display report
-            st.success("✅ Report generated successfully!")
+            # Display success message with better styling
+            st.success("✅ **Report generated successfully!**")
             
-            # Show report preview
-            with st.expander("📖 Report Preview", expanded=True):
-                st.markdown(report['content'])
+            # Create tabs for better organization
+            tab1, tab2 = st.tabs(["📖 Report Preview", "📥 Download Options"])
             
-            # Download options
-            self._render_download_options(report, report_type)
+            with tab1:
+                # Show report preview with improved container
+                preview_container = st.container()
+                with preview_container:
+                    st.markdown("#### Report Content")
+                    st.markdown(report['content'])
+            
+            with tab2:
+                # Download options in separate tab
+                self._render_download_options(report, report_type)
             
         except Exception as e:
             st.error(f"❌ Error generating report: {str(e)}")
@@ -327,43 +401,61 @@ This report provides a comprehensive overview of conflicts detected during docum
     def _render_download_options(self, report: Dict[str, Any], report_type: str):
         """Render download options for the generated report."""
         
-        st.subheader("📥 Download Options")
+        st.markdown("#### 📥 Download Options")
+        st.markdown("Choose your preferred format to download the report:")
         
-        col1, col2, col3 = st.columns(3)
+        # Better spacing and organization
+        download_container = st.container()
+        with download_container:
+            col1, col2, col3 = st.columns(3)
         
-        with col1:
-            # Download as Markdown
-            st.download_button(
-                label="📄 Download as Markdown",
-                data=report['content'],
-                file_name=f"{report['filename']}.md",
-                mime="text/markdown"
-            )
-        
-        with col2:
-            # Download as TXT
-            st.download_button(
-                label="📝 Download as Text",
-                data=report['content'],
-                file_name=f"{report['filename']}.txt",
-                mime="text/plain"
-            )
-        
-        with col3:
-            # Download as JSON (for technical reports)
-            if report_type == "Detailed Technical Report":
-                json_data = json.dumps({
-                    'report_type': report_type,
-                    'generated_at': datetime.now().isoformat(),
-                    'content': report['content']
-                }, indent=2)
-                
+            with col1:
+                # Download as Markdown
                 st.download_button(
-                    label="📊 Download as JSON",
-                    data=json_data,
-                    file_name=f"{report['filename']}.json",
-                    mime="application/json"
+                    label="📄 Markdown",
+                    data=report['content'],
+                    file_name=f"{report['filename']}.md",
+                    mime="text/markdown",
+                    use_container_width=True,
+                    help="Download report as Markdown file"
                 )
+            
+            with col2:
+                # Download as TXT
+                st.download_button(
+                    label="📝 Text",
+                    data=report['content'],
+                    file_name=f"{report['filename']}.txt",
+                    mime="text/plain",
+                    use_container_width=True,
+                    help="Download report as plain text file"
+                )
+            
+            with col3:
+                # Download as JSON (for technical reports)
+                if report_type == "Detailed Technical Report":
+                    json_data = json.dumps({
+                        'report_type': report_type,
+                        'generated_at': datetime.now().isoformat(),
+                        'content': report['content']
+                    }, indent=2)
+                    
+                    st.download_button(
+                        label="📊 JSON",
+                        data=json_data,
+                        file_name=f"{report['filename']}.json",
+                        mime="application/json",
+                        use_container_width=True,
+                        help="Download report as JSON file"
+                    )
+                else:
+                    # Show a disabled-style button for consistency
+                    st.button(
+                        "💡 Tips",
+                        disabled=True,
+                        use_container_width=True,
+                        help="Technical reports include JSON format"
+                    )
     
     def _generate_conflict_recommendations(self, conflicts: List[Dict[str, Any]]) -> List[str]:
         """Generate recommendations based on conflicts."""
@@ -384,6 +476,9 @@ This report provides a comprehensive overview of conflicts detected during docum
         
         if len(conflicts) > 10:
             recommendations.append("Consider document consolidation to reduce conflict complexity")
+        
+        if not recommendations:
+            recommendations.append("Review all documents for consistency and accuracy")
         
         recommendations.append("Implement a document review process to prevent future conflicts")
         

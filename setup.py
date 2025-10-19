@@ -151,15 +151,6 @@ def create_secrets_template():
 # Get your Gemini API key from: https://makersuite.google.com/app/apikey
 GEMINI_API_KEY = "your-gemini-api-key-here"
 
-# Optional: OpenAI API key for future integration
-OPENAI_API_KEY = "your-openai-api-key-here"
-
-# Optional: Grok API key when available
-GROK_API_KEY = "your-grok-api-key-here"
-
-# Flexprice API key for billing integration
-FLEXPRICE_API_KEY = "your-flexprice-api-key-here"
-FLEXPRICE_BASE_URL = "https://api.flexprice.com/v1"
 
 [app_settings]
 DEBUG = false
@@ -262,7 +253,6 @@ def print_next_steps():
     print()
     print("4. 📚 API Keys needed:")
     print("   • Gemini API: https://makersuite.google.com/app/apikey")
-    print("   • Flexprice API: https://flexprice.com/api")
     print("   • Pathway License: https://pathway.com (optional)")
     print()
     print("5. 📖 Documentation:")
